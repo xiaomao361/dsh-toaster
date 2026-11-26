@@ -127,24 +127,82 @@ export function mountToaster(win, bridge, cssText) {
 
     <div class="tst-machine" data-machine role="button" tabindex="0" aria-label="打开 DSH 吐司机托盘">
       <div class="tst-smoke" aria-hidden="true"><span></span><span></span><span></span></div>
-      <div class="tst-wings" aria-hidden="true">
-        <span class="tst-wing is-left"></span>
-        <span class="tst-wing is-right"></span>
-      </div>
-      <div class="tst-slices" aria-hidden="true">
-        <div class="tst-toast is-back"><span class="tst-butter"></span></div>
-        <div class="tst-toast is-front"><span class="tst-butter"></span></div>
-      </div>
-      <div class="tst-body">
-        <div class="tst-slot-rim"><span class="tst-coil"></span></div>
-        <div class="tst-shine"></div>
-        <div class="tst-front-plate">
-          <span class="tst-knob" data-knob title="烘烤档位">4</span>
-          <span class="tst-status-led" data-led>IDLE</span>
-        </div>
-        <div class="tst-base"></div>
-      </div>
-      <button type="button" class="tst-lever" data-lever title="按下拉杆开始/取消烘烤计时" aria-label="吐司机拉杆"></button>
+      <svg class="tst-art" viewBox="0 0 64 56" width="84" height="74" shape-rendering="crispEdges" aria-hidden="true">
+        <!-- Left Wing (shown in After Dark skin or idle hover) -->
+        <g class="tst-art-wing-l">
+          <path fill="#18181b" d="M13 26h4v12h-5v-1H9v-2H6v-2H4v-3H2v-4h3v1h3v1h3v2h2z"/>
+          <path fill="#f8fafc" d="M14 28h2v8h-4v-1H9v-2H7v-2H5v-2H4v-2h2v1h3v1h3v1h2z"/>
+          <path fill="#cbd5e1" d="M10 34h6v2h-4v-1h-2zM7 31h5v1H7z"/>
+        </g>
+        <!-- Right Wing -->
+        <g class="tst-art-wing-r">
+          <path fill="#18181b" d="M51 26h-4v12h5v-1h3v-2h3v-2h2v-3h2v-4h-3v1h-3v1h-3v2h-2z"/>
+          <path fill="#f8fafc" d="M50 28h-2v8h4v-1h3v-2h2v-2h2v-2h1v-2h-2v1h-3v1h-3v1h-2z"/>
+          <path fill="#cbd5e1" d="M48 34h6v1h-2v1h-4zM52 31h5v1h-5z"/>
+        </g>
+
+        <!-- Sparkles (on popped) -->
+        <g class="tst-art-sparkles">
+          <path fill="#fbbf24" d="M18 4h2v2h-2zM17 5h4v1h-4zM45 6h2v2h-2zM44 7h4v1h-4zM32 1h1v3h-1zM31 2h3v1h-3z"/>
+        </g>
+
+        <!-- Toast Slices Group (moves up/down cleanly inside slot clip) -->
+        <defs>
+          <clipPath id="tst-slot-clip">
+            <rect x="14" y="0" width="36" height="27"/>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#tst-slot-clip)">
+          <!-- Back Toast Slice -->
+          <g class="tst-art-slice is-back">
+            <path class="tst-crust" d="M27 7h12v1h2v2h1v4h-1v11H26V14h-1v-4h1V8h1z"/>
+            <path class="tst-crumb" d="M28 9h10v1h2v3h-1v11H28V13h-1v-3h1z"/>
+          </g>
+          <!-- Front Toast Slice -->
+          <g class="tst-art-slice is-front">
+            <path class="tst-crust" d="M21 10h13v1h2v2h1v4h-1v11H20V17h-1v-4h1v-2h1z"/>
+            <path class="tst-crumb" d="M22 12h11v1h2v3h-1v11H22V16h-1v-3h1z"/>
+            <path class="tst-butter-px" d="M26 16h4v1h1v3h-1v1h-4v-1h-1v-3h1z"/>
+            <rect class="tst-butter-hi" x="26" y="17" width="2" height="1"/>
+          </g>
+        </g>
+
+        <!-- Chrome Toaster Body (3/4 perspective) -->
+        <g class="tst-art-body">
+          <!-- Outer dark pixel outline -->
+          <path fill="#18181b" d="M16 22h30v1h3v2h2v3h1v18h-2v2h-3v2h-3v-2H21v2h-3v-2h-3v-2h-2V28h1v-3h2v-2h0z"/>
+          <!-- Top shoulder bevel -->
+          <path class="tst-metal-hi" d="M17 24h28v1h3v2H15v-2h2z"/>
+          <!-- Dark bread slot + glowing coil -->
+          <rect x="19" y="24" width="24" height="3" fill="#141418"/>
+          <rect class="tst-art-coil" x="21" y="25" width="20" height="1" fill="#3f2718"/>
+          <!-- Main chrome front face -->
+          <path class="tst-metal-mid" d="M15 27h27v16H15z"/>
+          <!-- Glossy vertical specular highlight -->
+          <rect class="tst-metal-hi" x="17" y="28" width="4" height="14"/>
+          <rect fill="#ffffff" opacity="0.7" x="18" y="29" width="2" height="11"/>
+          <!-- Right 3/4 shaded side face -->
+          <path class="tst-metal-dark" d="M42 27h8v16h-8z"/>
+          <!-- Vertical lever track on right side -->
+          <rect x="45" y="30" width="2" height="11" fill="#18181b"/>
+          <!-- Tiny red doneness knob -->
+          <rect x="44" y="42" width="4" height="3" fill="#18181b"/>
+          <rect class="tst-art-knob" x="45" y="42" width="2" height="2" fill="#dc2626"/>
+          <!-- Black bakelite base + rubber feet -->
+          <path fill="#27272a" d="M14 43h36v3H14z"/>
+          <rect fill="#18181b" x="18" y="46" width="4" height="2"/>
+          <rect fill="#18181b" x="43" y="46" width="4" height="2"/>
+        </g>
+
+        <!-- Clickable mechanical lever handle (moves down when toasting) -->
+        <g class="tst-art-lever" data-lever>
+          <rect x="44" y="31" width="9" height="4" fill="#18181b"/>
+          <rect x="45" y="32" width="7" height="2" fill="#dc2626"/>
+          <rect x="46" y="32" width="3" height="1" fill="#fca5a5"/>
+        </g>
+      </svg>
+      <span class="tst-mini-pill" data-led>IDLE</span>
+      <span class="tst-knob-hidden" data-knob hidden>4</span>
     </div>
   `
   stage.append(wrap)
