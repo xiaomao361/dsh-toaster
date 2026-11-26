@@ -4,6 +4,12 @@
   "description": "DSH Toaster（吐司机）：在 DeepSeek Harness 角落养一台复古镀铬双槽吐司机——任务开始按杆烘烤、完成叮一声弹金黄吐司、出错冒黑烟弹焦炭，支持涂黄油收藏、旋钮番茄钟与 After Dark 飞翔吐司机彩蛋。",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xiaomao361/dsh-toaster.git"
+  },
+  "homepage": "https://github.com/xiaomao361/dsh-toaster#readme",
+  "bugs": "https://github.com/xiaomao361/dsh-toaster/issues",
   "main": "./index.js",
   "icon": "icon.png",
   "exports": {
