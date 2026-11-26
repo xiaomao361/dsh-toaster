@@ -1,0 +1,54 @@
+{
+  "name": "dsh-toaster",
+  "version": "0.1.0",
+  "description": "DSH Toaster（吐司机）：在 DeepSeek Harness 角落养一台复古镀铬双槽吐司机——任务开始按杆烘烤、完成叮一声弹金黄吐司、出错冒黑烟弹焦炭，支持涂黄油收藏、旋钮番茄钟与 After Dark 飞翔吐司机彩蛋。",
+  "type": "module",
+  "license": "MIT",
+  "main": "./index.js",
+  "icon": "icon.png",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./icon": "./icon.png"
+  },
+  "files": [
+    "index.js",
+    "lib/client.js",
+    "icon.png",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat"
+      ]
+    }
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "toaster",
+    "flying-toasters",
+    "after-dark",
+    "widget"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test",
+    "prepare": "npm run build",
+    "preview": "node scripts/preview.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3",
+    "jsdom": "26.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

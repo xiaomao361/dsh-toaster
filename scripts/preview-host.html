@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DSH Toaster · 离线预览</title>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --fg:#18202c; --muted:#5a6578; --border:#d5dce6; }
+    body[data-dark="1"] { --bg:#10141c; --card:#1b2230; --fg:#eef2f8; --muted:#8fa0b8; --border:#2b3648; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; background:var(--bg); color:var(--fg); min-height:100vh; padding:28px; }
+    .box { max-width:740px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    button, select { padding:6px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg); color:var(--fg); cursor:pointer; font:inherit; font-size:13px; }
+    .msg { padding:10px 12px; border-radius:8px; border:1px solid var(--border); margin-top:8px; font-size:13px; line-height:1.5; }
+    textarea { width:100%; border:1px solid var(--border); border-radius:8px; padding:10px; background:var(--bg); color:var(--fg); font:inherit; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:16px;">🍞 DSH Toaster（吐司机）离线预览</h2>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">右下角蹲着复古双槽吐司机：切换下方宿主状态看吐司下沉烘烤、半熟抖动、叮一声弹出金黄吐司、冒黑烟弹焦炭！点机身展开托盘，还能开启 After Dark 飞翔吐司机彩蛋。</p>
+      <div class="row">
+        <button type="button" data-sim="working">▶ 开始干活（按杆烘烤）</button>
+        <button type="button" data-sim="waiting">⚠ 卡审批（半熟抖动）</button>
+        <button type="button" data-sim="idle">✓ 任务完成（叮！弹金黄）</button>
+        <button type="button" data-sim="error">🔥 报错（冒黑烟焦炭）</button>
+        <select id="theme-sel"><option value="0">浅色宿主</option><option value="1">深色宿主</option></select>
+      </div>
+    </div>
+    <div class="card" data-conversation-content id="thread">
+      <div class="msg" data-chat-flow-kind="user">帮我把 /Users/zhouwei/projects/dsh-toaster 的打包脚本检查一下。</div>
+      <div class="msg" data-chat-flow-kind="assistant">检查完毕：单文件 esbuild 打包零外链依赖，Shadow DOM 样式隔离正常，已通过全部单元测试。</div>
+    </div>
+    <div class="card">
+      <textarea id="draft" data-composer-input rows="2" placeholder="模拟外部 DSH 输入框（从吐司托盘点「填入主框」会写到这里）…"></textarea>
+    </div>
+  </div>
+  <!-- client-script -->
+</body>
+</html>

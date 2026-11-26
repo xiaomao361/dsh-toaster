@@ -1,0 +1,3 @@
+- insert:
+    - id: ui-widget-toaster
+      name: dsh-toaster
