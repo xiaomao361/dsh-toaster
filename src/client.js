@@ -1,19 +1,9 @@
-import { createHostBridge } from './host-bridge.js'
+import { createHostBridge, selectActivity } from './host-bridge.js'
 import { mountToaster } from './toaster.js'
 
 const FRAME = 'conversation.hero.frame'
 const UTILITIES = 'conversation.session.header.utilities'
 const INPUT_LEFT = 'conversation.input.left'
-
-function selectActivity(chat) {
-  const live = chat?.legacy
-  if (live?.runningCalls?.length) return 'tool'
-  const kind = live?.partial?.blocks?.at(-1)?.kind
-  if (kind === 'reasoning') return 'thinking'
-  if (kind === 'tool-call') return 'tool'
-  if (kind === 'text' || kind === 'image') return 'working'
-  return 'busy'
-}
 
 function selectFailedEnding(chat) {
   const timeline = chat?.timeline
@@ -41,26 +31,28 @@ window.__ModuleLoader__.load({
         const widget = mountToaster(window, bridge, __TOASTER_CSS__)
         const snapshot = v => v
         const absent = () => undefined
-        const noChat = select => select(undefined)
 
         function HeaderObserver({ sessionId, useSession, useSessions, useSessionStatus, useChat, useProjection }) {
           const state = useSession(selectSessionState) ?? 'unknown'
           const catalog = useSessions(snapshot)
           const statuses = useSessionStatus(snapshot)
-          const legacy = useChat(c => c?.legacy)
-          const activity = useChat(selectActivity) ?? 'busy'
-          const endedInError = useChat(selectFailedEnding)
+          // DSH 0.4 republishes the snapshot even when order and the live store stay identical.
+          const chat = useChat ? useChat(snapshot) ?? null : undefined
+          const endedInError = selectFailedEnding(chat)
           const canRetry = useProjection?.('conversationContinuation', v => v != null) ?? false
 
           const waiting = Boolean(statuses?.get?.(sessionId)?.pendingInteraction)
-          const status = waiting ? 'waiting' : state === 'busy' ? activity : (endedInError || canRetry) ? 'error' : state === 'unknown' ? 'idle' : state
+          let status = state === 'unknown' ? 'idle' : state
+          if (waiting) status = 'waiting'
+          else if (state === 'busy') status = selectActivity(chat)
+          else if (endedInError || canRetry) status = 'error'
           const row = catalog?.byId?.[sessionId]
           const title = row?.title || row?.displayTitle || ''
 
           React.useLayoutEffect(() => {
-            bridge.setLegacy(legacy)
-            bridge.update({ status, sessionId, sessionTitle: title })
-          }, [status, sessionId, title, legacy])
+            bridge.update({ status, sessionId, sessionTitle: title, chat })
+            return () => bridge.clearChat(sessionId)
+          }, [status, sessionId, title, chat])
 
           return null
         }
@@ -72,7 +64,7 @@ window.__ModuleLoader__.load({
           return React.createElement(HeaderObserver, {
             ...props,
             key: `${hasChat}:${hasCatalog}:${props.sessionId}`,
-            useChat: hasChat ? props.useChat : noChat,
+            useChat: hasChat ? props.useChat : undefined,
             useSessions: hasCatalog ? props.useSessions : absent,
           })
         }
@@ -91,7 +83,7 @@ window.__ModuleLoader__.load({
 
         function HeroObserver({ hero, children }) {
           React.useLayoutEffect(() => {
-            if (hero) bridge.update({ status: 'idle', sessionId: null, sessionTitle: '主界面' })
+            if (hero) bridge.update({ status: 'idle', sessionId: null, sessionTitle: '主界面', chat: null })
           }, [hero])
           return children ?? null
         }

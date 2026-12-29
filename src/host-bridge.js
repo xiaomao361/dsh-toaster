@@ -33,9 +33,10 @@ export function extractDomMessages(doc) {
   return rows
 }
 
-function legacyText(blocks) {
-  return (blocks || []).map(b => {
-    const type = b.kind || b.type
+function messageText(blocks) {
+  if (!Array.isArray(blocks)) return ''
+  return blocks.map(b => {
+    const type = b?.kind ?? b?.type
     if (type === 'text' && typeof b.text === 'string') return b.text
     if (type === 'image') return '[图片]'
     return ''
@@ -47,16 +48,71 @@ export function extractLegacyMessages(legacy) {
   const rows = []
   for (const node of legacy.nodes) {
     if (node.kind === 'user' || node.kind === 'steering') {
-      const text = legacyText(node.content)
+      const text = messageText(node.content)
       if (text.trim()) rows.push({ role: 'user', text })
     } else if (node.kind === 'assistant') {
-      const text = legacyText(node.blocks)
+      const text = messageText(node.blocks)
       if (text.trim()) rows.push({ role: 'assistant', text })
     }
   }
-  if (legacy.partial) {
-    const text = legacyText(legacy.partial.blocks)
+  const partial = legacy.partial
+  const settled = partial?.turn != null && partial.step != null && legacy.nodes.some(node =>
+    node.kind === 'assistant' && node.turn === partial.turn && node.step === partial.step)
+  if (partial && !settled) {
+    const text = messageText(partial.blocks)
     if (text.trim()) rows.push({ role: 'assistant', text })
+  }
+  return rows
+}
+
+function blockActivity(block) {
+  const kind = block?.kind ?? block?.type
+  if (kind === 'reasoning') return 'thinking'
+  if (kind === 'tool-call') return 'tool'
+  if (kind === 'text' || kind === 'image') return 'working'
+  return 'busy'
+}
+
+export function selectActivity(chat) {
+  if (chat?.legacy) {
+    if (chat.legacy.runningCalls?.length) return 'tool'
+    return blockActivity(chat.legacy.partial?.blocks?.at(-1))
+  }
+
+  if (typeof chat?.nodes?.get !== 'function') return 'busy'
+  const turn = chat.timeline?.turnOrder?.at(-1)
+  const location = chat.timeline?.turns?.get(turn)
+  if (location?.end || location?.status === 'closed') return 'busy'
+  const keys = chat.locations?.getTurn?.(turn) ?? chat.order ?? []
+  let activity = 'busy'
+  for (const key of keys) {
+    const node = chat.nodes.get(key)
+    if (!node || node.visibility === 'hidden') continue
+    if (node.kind === 'tool-call') {
+      const phase = node.data?.root?.phase
+      if (phase === 'preparing' || phase === 'start') return 'tool'
+    } else if (node.kind === 'assistant-step' && node.data?.status === 'running') {
+      activity = blockActivity(node.data.blocks?.at(-1))
+    }
+  }
+  return activity
+}
+
+export function extractChatMessages(chat) {
+  const legacy = extractLegacyMessages(chat?.legacy)
+  if (legacy) return legacy
+
+  if (!Array.isArray(chat?.order) || typeof chat.nodes?.get !== 'function') return []
+  const rows = []
+  // order covers the loaded conversation, including rows outside the viewport.
+  // finalNode, turn-tail and navigation repeat or abbreviate the same reply.
+  for (const key of new Set(chat.order)) {
+    const node = chat.nodes.get(key)
+    if (!node || node.visibility === 'hidden') continue
+    const assistant = node.kind === 'assistant-step'
+    if (!assistant && node.kind !== 'user' && node.kind !== 'steering') continue
+    const text = messageText(assistant ? node.data?.blocks : node.data?.content)
+    if (text.trim()) rows.push({ role: assistant ? 'assistant' : 'user', text })
   }
   return rows
 }
@@ -65,7 +121,7 @@ export function createHostBridge(win, options = {}) {
   const doc = win?.document
   const listeners = new Set()
   const transitionListeners = new Set()
-  let latestLegacy = null
+  let latestChat
   let inputController = null
 
   let state = {
@@ -77,8 +133,12 @@ export function createHostBridge(win, options = {}) {
 
   function getSnapshot() { return { ...state } }
 
-  function update(patch) {
-    const prev = state.status
+  function update(next) {
+    const { chat, ...patch } = next
+    const switched = 'sessionId' in patch && patch.sessionId !== state.sessionId
+    const prev = switched ? null : state.status
+    if ('chat' in next) latestChat = chat
+    else if (switched) latestChat = null
     state = { ...state, ...patch }
     if (patch.status && patch.status !== prev) {
       for (const fn of transitionListeners) {
@@ -120,9 +180,9 @@ export function createHostBridge(win, options = {}) {
   }
 
   function getConversationMessages() {
-    const fromLegacy = extractLegacyMessages(latestLegacy)
-    if (fromLegacy && fromLegacy.length) return fromLegacy
-    return extractDomMessages(doc)
+    if (!state.sessionId) return []
+    // Only hosts without a chat hook (and the standalone preview) need the DOM.
+    return latestChat === undefined ? extractDomMessages(doc) : extractChatMessages(latestChat)
   }
 
   function getLatestAssistantMessage() {
@@ -136,7 +196,9 @@ export function createHostBridge(win, options = {}) {
   return {
     getSnapshot,
     update,
-    setLegacy(l) { latestLegacy = l },
+    clearChat(sessionId) {
+      if (state.sessionId === sessionId) latestChat = null
+    },
     setInputController(c) { inputController = c },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
     onTransition(fn) { transitionListeners.add(fn); return () => transitionListeners.delete(fn) },
